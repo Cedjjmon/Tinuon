@@ -14,6 +14,12 @@ const envSchema = z.object({
   DB_NAME: z.string().min(1).default("tinuon"),
   DB_USER: z.string().min(1).default("tinuon_app"),
   DB_PASSWORD: z.string().default("tinuon_dev_pass"),
+  JWT_SECRET: z
+    .string()
+    .min(16)
+    .default("tinuon_dev_jwt_secret_key_change_in_prod_123456"),
+  JWT_EXPIRES_IN: z.string().min(2).default("7d"),
+  AUTH_COOKIE_NAME: z.string().min(1).default("tinuon_session"),
 });
 
 const parsed = envSchema.safeParse(process.env);

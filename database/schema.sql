@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
   employee_id VARCHAR(64) NULL,
   first_name VARCHAR(100) NOT NULL,
   last_name VARCHAR(100) NOT NULL,
-  role ENUM('TEACHER', 'ADVISER', 'ADMIN') NOT NULL DEFAULT 'TEACHER',
+  role ENUM('TEACHER', 'ADVISER', 'ADMIN', 'PARENT', 'STUDENT') NOT NULL DEFAULT 'TEACHER',
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   last_login_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -32,6 +32,24 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_employee_id (employee_id),
   KEY idx_users_role_active (role, is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  token_id CHAR(36) NOT NULL, -- JWT jti (UUID v4) for revocation/session control
+  expires_at DATETIME NOT NULL,
+  revoked_at DATETIME NULL,
+  ip_address VARCHAR(45) NULL,
+  user_agent VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_user_sessions_token_id (token_id),
+  KEY idx_user_sessions_user_active (user_id, revoked_at, expires_at),
+  CONSTRAINT fk_user_sessions_user
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS academic_years (
@@ -89,11 +107,37 @@ CREATE TABLE IF NOT EXISTS grading_weight_profiles (
     CHECK ((ww_weight + pt_weight + qa_weight) = 100.00)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS sections (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  teacher_id BIGINT UNSIGNED NOT NULL,
+  academic_year_id BIGINT UNSIGNED NOT NULL,
+  name VARCHAR(100) NOT NULL, -- e.g. 'Grade 10 - Rizal'
+  grade_level TINYINT UNSIGNED NOT NULL, -- 1..12
+  track VARCHAR(80) NULL, -- e.g. 'STEM', 'TVL', NULL for JHS/Elem
+  adviser_name VARCHAR(150) NULL,
+  room VARCHAR(64) NULL,
+  is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_sections_teacher_year_name (teacher_id, academic_year_id, name),
+  KEY idx_sections_teacher_year (teacher_id, academic_year_id),
+  CONSTRAINT fk_sections_teacher
+    FOREIGN KEY (teacher_id) REFERENCES users (id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_sections_academic_year
+    FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT chk_sections_grade_level CHECK (grade_level BETWEEN 1 AND 12)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS classes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   teacher_id BIGINT UNSIGNED NOT NULL,
   academic_year_id BIGINT UNSIGNED NOT NULL,
   grading_profile_id BIGINT UNSIGNED NOT NULL,
+  section_id BIGINT UNSIGNED NULL,
   section_name VARCHAR(100) NOT NULL, -- e.g. 'Grade 10 - Rizal'
   grade_level TINYINT UNSIGNED NOT NULL, -- 1..12
   subject_name VARCHAR(120) NOT NULL, -- e.g. 'Mathematics 10'
@@ -107,6 +151,7 @@ CREATE TABLE IF NOT EXISTS classes (
   PRIMARY KEY (id),
   KEY idx_classes_teacher_year (teacher_id, academic_year_id),
   KEY idx_classes_grading_profile (grading_profile_id),
+  KEY idx_classes_section (section_id),
   CONSTRAINT fk_classes_teacher
     FOREIGN KEY (teacher_id) REFERENCES users (id)
     ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -116,6 +161,9 @@ CREATE TABLE IF NOT EXISTS classes (
   CONSTRAINT fk_classes_grading_profile
     FOREIGN KEY (grading_profile_id) REFERENCES grading_weight_profiles (id)
     ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_classes_section
+    FOREIGN KEY (section_id) REFERENCES sections (id)
+    ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT chk_classes_grade_level CHECK (grade_level BETWEEN 1 AND 12)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
