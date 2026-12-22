@@ -1,0 +1,73 @@
+{
+  "standard": "DepEd Order No. 8, s. 2015",
+  "version": "1.0.0",
+  "description": "Default K to 12 grading component weights for Written Works (WW), Performance Tasks (PT), and Quarterly Assessments (QA). All profiles must sum to exactly 100.00.",
+  "components": {
+    "WW": { "label": "Written Works", "description": "Quizzes, unit tests, long tests, essays, and written exercises." },
+    "PT": { "label": "Performance Tasks", "description": "Skills demonstration, group presentations, laboratory work, projects, and practical outputs." },
+    "QA": { "label": "Quarterly Assessment", "description": "End-of-quarter periodical exam or culminating performance assessment." }
+  },
+  "rounding": {
+    "percentageScoreDecimals": 2,
+    "weightedScoreDecimals": 2,
+    "initialGradeDecimals": 2,
+    "quarterlyGradeType": "TRANSMUTED_INTEGER"
+  },
+  "profiles": [
+    {
+      "code": "JHS_LANG_AP_ESP",
+      "levelGroup": "GRADES_1_10",
+      "subjectCategory": "Languages (English, Filipino), Araling Panlipunan (AP), Edukasyon sa Pagpapakatao (EsP)",
+      "weights": { "WW": 30.0, "PT": 50.0, "QA": 20.0 }
+    },
+    {
+      "code": "JHS_SCIENCE_MATH",
+      "levelGroup": "GRADES_1_10",
+      "subjectCategory": "Science and Mathematics",
+      "weights": { "WW": 40.0, "PT": 40.0, "QA": 20.0 }
+    },
+    {
+      "code": "JHS_MAPEH_EPP_TLE",
+      "levelGroup": "GRADES_1_10",
+      "subjectCategory": "MAPEH, EPP, and TLE",
+      "weights": { "WW": 20.0, "PT": 60.0, "QA": 20.0 }
+    },
+    {
+      "code": "SHS_CORE",
+      "levelGroup": "GRADES_11_12",
+      "subjectCategory": "Senior High School Core Subjects",
+      "weights": { "WW": 25.0, "PT": 50.0, "QA": 25.0 }
+    },
+    {
+      "code": "SHS_ACAD_OTHER",
+      "levelGroup": "GRADES_11_12",
+      "subjectCategory": "Academic Track — All Other Subjects",
+      "weights": { "WW": 25.0, "PT": 45.0, "QA": 30.0 }
+    },
+    {
+      "code": "SHS_ACAD_IMMERSION_RESEARCH",
+      "levelGroup": "GRADES_11_12",
+      "subjectCategory": "Academic Track — Work Immersion / Research / Business Enterprise Simulation / Exhibit / Performance",
+      "weights": { "WW": 35.0, "PT": 40.0, "QA": 25.0 }
+    },
+    {
+      "code": "SHS_TVL_SPORTS_ARTS_OTHER",
+      "levelGroup": "GRADES_11_12",
+      "subjectCategory": "TVL / Sports / Arts and Design Track — All Other Subjects",
+      "weights": { "WW": 20.0, "PT": 60.0, "QA": 20.0 }
+    },
+    {
+      "code": "SHS_TVL_SPORTS_ARTS_IMMERSION",
+      "levelGroup": "GRADES_11_12",
+      "subjectCategory": "TVL / Sports / Arts and Design Track — Work Immersion / Research / Exhibit / Performance",
+      "weights": { "WW": 20.0, "PT": 60.0, "QA": 20.0 }
+    }
+  ],
+  "remarksThresholds": [
+    { "min": 90, "max": 100, "descriptor": "Outstanding", "status": "PASSED" },
+    { "min": 85, "max": 89, "descriptor": "Very Satisfactory", "status": "PASSED" },
+    { "min": 80, "max": 84, "descriptor": "Satisfactory", "status": "PASSED" },
+    { "min": 75, "max": 79, "descriptor": "Fairly Satisfactory", "status": "PASSED" },
+    { "min": 0, "max": 74, "descriptor": "Did Not Meet Expectations", "status": "FAILED" }
+  ]
+}
